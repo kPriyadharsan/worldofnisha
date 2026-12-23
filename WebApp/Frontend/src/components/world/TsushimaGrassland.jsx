@@ -4,11 +4,14 @@ import { useFrame } from '@react-three/fiber';
 import GroundSurfaceSystem, { SURFACE_TYPES } from '../../core/ground/GroundSurfaceSystem';
 import { calculateWindOffset } from './TsushimaWindSystem';
 import { getTerrainHeight } from './TerrainUtils';
+import { WORLD_COORDINATES } from '../../core/map/WorldCoordinateConfig.js';
+
+const TSUSHIMA_DEFAULT_CENTER = [WORLD_COORDINATES.TSUSHIMA.CENTER.x, WORLD_COORDINATES.TSUSHIMA.CENTER.z];
 
 // ---------------------------------------------------------
 // 1. WIND-DRIVEN DYNAMIC GRASSLAND (Multi-Height & Density)
 // ---------------------------------------------------------
-export function TsushimaLivingGrassfield({ center = [350, 100], size = 200, count = 1200 }) {
+export function TsushimaLivingGrassfield({ center = TSUSHIMA_DEFAULT_CENTER, size = 200, count = 1200 }) {
   const meshRef = useRef();
   const [centerX, centerZ] = center;
 
@@ -82,7 +85,7 @@ export function TsushimaLivingGrassfield({ center = [350, 100], size = 200, coun
 // ---------------------------------------------------------
 // 2. AMBIENT INSECTS & BIRDS
 // ---------------------------------------------------------
-export function TsushimaAmbientButterflies({ center = [350, 100], count = 25 }) {
+export function TsushimaAmbientButterflies({ center = TSUSHIMA_DEFAULT_CENTER, count = 25 }) {
   const groupRef = useRef();
 
   useFrame(({ clock }) => {
@@ -111,7 +114,7 @@ export function TsushimaAmbientButterflies({ center = [350, 100], count = 25 }) 
   );
 }
 
-export function TsushimaAmbientBirds({ center = [350, 100] }) {
+export function TsushimaAmbientBirds({ center = TSUSHIMA_DEFAULT_CENTER }) {
   const birdRef = useRef();
 
   useFrame(({ clock }) => {

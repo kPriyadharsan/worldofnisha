@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { WORLD_COORDINATES } from '../../core/map/WorldCoordinateConfig.js';
+
+// Intentional Rhodes bridge-approach / terrain-pad anchor (25m south of town center to keep bridge approach clear)
+const RHODES_BRIDGE_APPROACH = { x: -110, z: -85 };
 
 // Helper to calculate shortest distance to a 2D line segment
 export const distanceToSegment = (px, pz, ax, az, bx, bz) => {
@@ -20,9 +24,10 @@ export const getNaturalTerrainHeight = (x, z) => {
   const d6 = Math.sqrt((x - 50)**2 + (z - 110)**2); // Shipyard & Crane Dock
   const d7 = Math.sqrt((x - 110)**2 + (z + 30)**2); // Observatory
 
-  // 2. Valentine Town Area (centered around isolated x = -500, z = 350)
-  const valX = x + 500;
-  const valZ = z - 350;
+  // 2. Valentine Town Area (authoritative center from WorldCoordinateConfig)
+  const valCenter = WORLD_COORDINATES.VALENTINE.CENTER;
+  const valX = x - valCenter.x;
+  const valZ = z - valCenter.z;
   const dVal = Math.sqrt(valX*valX + valZ*valZ);
   const inValValley = Math.max(0, 1 - dVal / 380);
 
@@ -104,23 +109,25 @@ export const getNaturalTerrainHeight = (x, z) => {
   const distToV7 = Math.max(0, d7 - 40); // Observatory
   const distToVal = Math.max(0, dVal - 350); // Valentine land
 
-  const dFalls = Math.sqrt((x + 115)**2 + (z - 20)**2); // Cumberland Falls area
+  const fallsCenter = WORLD_COORDINATES.CUMBERLAND_FALLS.CENTER;
+  const dFalls = Math.sqrt((x - fallsCenter.x)**2 + (z - fallsCenter.z)**2); // Cumberland Falls area
   const distToFalls = Math.max(0, dFalls - 50);
-  const dSegFallsRoute1 = distanceToSegment(x, z, -75, 15, -115, 20);
+  const dSegFallsRoute1 = distanceToSegment(x, z, -75, 15, fallsCenter.x, fallsCenter.z);
   const distToPathFalls = Math.max(0, dSegFallsRoute1 - 10.0);
 
-  const dSub = Math.sqrt((x - 105)**2 + (z - 95)**2); // Doraemon-inspired Japanese Suburb (Tokyo/Nerima)
+  const subCenter = WORLD_COORDINATES.JAPANESE_SUBURBS.CENTER;
+  const dSub = Math.sqrt((x - subCenter.x)**2 + (z - subCenter.z)**2); // Doraemon-inspired Japanese Suburb (Tokyo/Nerima)
   const distToSub = Math.max(0, dSub - 65);
-  const dSegSubRoute1 = distanceToSegment(x, z, 35, 30, 105, 95); // Connecting road from main world to Suburb
-  const dSegVal_Sub = distanceToSegment(x, z, -220, 160, 105, 95); // Valentine -> Suburb highway
+  const dSegSubRoute1 = distanceToSegment(x, z, 35, 30, subCenter.x, subCenter.z); // Connecting road from main world to Suburb
+  const dSegVal_Sub = distanceToSegment(x, z, -220, 160, subCenter.x, subCenter.z); // Valentine -> Suburb highway
   const dSegCity_Val = distanceToSegment(x, z, -60, -60, -220, 160); // Modern City -> Valentine
-  const dSegSub_Mil = distanceToSegment(x, z, 105, 95, 70, 40); // Suburb -> Military Base
-  const dSegFalls_City = distanceToSegment(x, z, -115, 20, -60, -60); // Cumberland Falls -> City
+  const dSegSub_Mil = distanceToSegment(x, z, subCenter.x, subCenter.z, 70, 40); // Suburb -> Military Base
+  const dSegFalls_City = distanceToSegment(x, z, fallsCenter.x, fallsCenter.z, -60, -60); // Cumberland Falls -> City
 
-  // Rhodes Scarlett Meadows Area (centered around x = -110, z = -85)
-  const dRhodes = Math.sqrt((x + 110)**2 + (z + 85)**2);
+  // Rhodes Scarlett Meadows terrain pad / bridge approach anchor (intentionally (-110, -85))
+  const dRhodes = Math.sqrt((x - RHODES_BRIDGE_APPROACH.x)**2 + (z - RHODES_BRIDGE_APPROACH.z)**2);
   const distToRhodes = Math.max(0, dRhodes - 60);
-  const dSegCity_Rhodes = distanceToSegment(x, z, -60, -60, -110, -85); // City -> Rhodes highway
+  const dSegCity_Rhodes = distanceToSegment(x, z, -60, -60, RHODES_BRIDGE_APPROACH.x, RHODES_BRIDGE_APPROACH.z); // City -> Rhodes highway
 
   const distToPathSub = Math.max(0, dSegSubRoute1 - 8.0);
   const distToPathValSub = Math.max(0, dSegVal_Sub - 8.0);
@@ -129,16 +136,18 @@ export const getNaturalTerrainHeight = (x, z) => {
   const distToPathFallsCity = Math.max(0, dSegFalls_City - 8.0);
   const distToPathCityRhodes = Math.max(0, dSegCity_Rhodes - 8.0);
 
-  // Saint Denis Region (centered around x = 50, z = 350)
-  const dSD = Math.sqrt((x - 50)**2 + (z - 350)**2);
+  // Saint Denis Region (authoritative center from WorldCoordinateConfig)
+  const sdCenter = WORLD_COORDINATES.SAINT_DENIS.CENTER;
+  const dSD = Math.sqrt((x - sdCenter.x)**2 + (z - sdCenter.z)**2);
   const distToSD = Math.max(0, dSD - 180); // Massive area
-  const dSegRhodes_SD = distanceToSegment(x, z, -110, -85, 50, 200); // Rhodes -> SD highway
+  const dSegRhodes_SD = distanceToSegment(x, z, RHODES_BRIDGE_APPROACH.x, RHODES_BRIDGE_APPROACH.z, 50, 200); // Rhodes -> SD highway
   const distToPathRhodesSD = Math.max(0, dSegRhodes_SD - 10.0);
 
-  // Tsushima Region (centered around x = 350, z = 100)
-  const dTsu = Math.sqrt((x - 350)**2 + (z - 100)**2);
+  // Tsushima Region (authoritative center from WorldCoordinateConfig)
+  const tsuCenter = WORLD_COORDINATES.TSUSHIMA.CENTER;
+  const dTsu = Math.sqrt((x - tsuCenter.x)**2 + (z - tsuCenter.z)**2);
   const distToTsu = Math.max(0, dTsu - 150); // Massive area
-  const dSegNerima_Tsu = distanceToSegment(x, z, 105, 95, 270, 100); // Suburb -> Tsushima forest trail
+  const dSegNerima_Tsu = distanceToSegment(x, z, subCenter.x, subCenter.z, 270, tsuCenter.z); // Suburb -> Tsushima forest trail
   const distToPathNerimaTsu = Math.max(0, dSegNerima_Tsu - 8.0);
 
   const distToPath1 = Math.max(0, dSeg1 - 5.5);
@@ -391,7 +400,8 @@ export const getTerrainPhysicalNoise = (x, z) => {
 // Foundation pad flattening helper to eliminate building clipping & floating
 export const getBuildingPadWeight = (x, z) => {
   // Valentine Commercial Town Center Pad
-  const dValPad = Math.sqrt((x + 500)**2 + (z - 350)**2);
+  const valCenter = WORLD_COORDINATES.VALENTINE.CENTER;
+  const dValPad = Math.sqrt((x - valCenter.x)**2 + (z - valCenter.z)**2);
   if (dValPad < 50) return { targetY: 0.16, weight: Math.max(0, 1 - dValPad / 50) };
 
   // Chadwick Ranch & Heartlands Dairy Barn Pad
@@ -407,12 +417,13 @@ export const getBuildingPadWeight = (x, z) => {
     return { targetY: 0.05, weight: 1.0 };
   }
 
-  // Rhodes Town Center Pad
-  const dRhodesPad = Math.sqrt((x + 110)**2 + (z + 85)**2);
+  // Rhodes Town Center / Bridge Approach Pad (intentionally (-110, -85))
+  const dRhodesPad = Math.sqrt((x - RHODES_BRIDGE_APPROACH.x)**2 + (z - RHODES_BRIDGE_APPROACH.z)**2);
   if (dRhodesPad < 48) return { targetY: 0.35, weight: Math.max(0, 1 - dRhodesPad / 48) };
 
   // Nerima Suburb Residential Pad
-  const dSubPad = Math.sqrt((x - 105)**2 + (z - 95)**2);
+  const subCenter = WORLD_COORDINATES.JAPANESE_SUBURBS.CENTER;
+  const dSubPad = Math.sqrt((x - subCenter.x)**2 + (z - subCenter.z)**2);
   if (dSubPad < 50 && !(z > 68.5 && z < 71.5)) return { targetY: 0.22, weight: Math.max(0, 1 - dSubPad / 50) };
 
   // Sakai Estate Pad

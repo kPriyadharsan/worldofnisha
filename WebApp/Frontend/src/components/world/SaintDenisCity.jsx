@@ -1,6 +1,7 @@
 import React from 'react';
 import * as THREE from 'three';
 import { getTerrainHeight } from './TerrainUtils';
+import { WORLD_COORDINATES } from '../../core/map/WorldCoordinateConfig.js';
 import GroundSurfaceSystem, { SURFACE_TYPES } from '../../core/ground/GroundSurfaceSystem';
 import {
   SDTownHall, SDCathedral, SDCommercialBrick, SDMansionA,
@@ -15,8 +16,8 @@ import { RhodesToSaintDenisBridge } from '../bridges';
 import { MainRoadBlock, TJunctionBlock } from './RoadAssets';
 
 export default function SaintDenisCity() {
-  const cityCenterZ = 350;
-  const cityCenterX = 50;
+  const cityCenterZ = WORLD_COORDINATES.SAINT_DENIS.CENTER.z;
+  const cityCenterX = WORLD_COORDINATES.SAINT_DENIS.CENTER.x;
 
   // Render a massive grid of cobblestone/stone for the central city ground
   const renderGround = () => (

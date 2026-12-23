@@ -29,6 +29,7 @@ class RegionAwarenessManagerSystem {
     const allRegions = RegionMetadataRegistry.getAllRegions();
 
     let primary = null;
+    let primaryInsideDist = Infinity;
     let minCenterDist = Infinity;
     let secondNearest = null;
     let secondDist = Infinity;
@@ -40,15 +41,16 @@ class RegionAwarenessManagerSystem {
       const centerDist = Math.hypot(dx, dz);
       this.regionDistances.set(reg.id, Math.round(centerDist));
 
-      // Check if inside AABB bounds
+      // Check if inside AABB bounds (when regions border/overlap, prefer closest anchor)
       const isInside =
         px >= reg.bounds.minX &&
         px <= reg.bounds.maxX &&
         pz >= reg.bounds.minZ &&
         pz <= reg.bounds.maxZ;
 
-      if (isInside && reg.id !== 'new_hanover_countryside') {
+      if (isInside && reg.id !== 'new_hanover_countryside' && centerDist < primaryInsideDist) {
         primary = reg;
+        primaryInsideDist = centerDist;
       }
 
       if (centerDist < minCenterDist && reg.id !== 'new_hanover_countryside') {

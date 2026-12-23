@@ -6,6 +6,7 @@
 import RegionMetadataRegistry, { BIOME_TYPES } from './RegionMetadataRegistry.js';
 import RegionAwarenessManager from './RegionAwarenessManager.js';
 import RadarManager from './RadarManager.js';
+import { WORLD_COORDINATES } from '../map/WorldCoordinateConfig.js';
 
 function assert(condition, message) {
   if (!condition) {
@@ -37,7 +38,10 @@ export function runTests() {
   const shopWeight = RegionAwarenessManager.getFeaturePriorityMultiplier({ type: 'shop' });
   assert(shopWeight > 1.0, 'Shop features in Town biome should receive boosted priority weight (> 1.0)');
 
-  RegionAwarenessManager.updatePlayerPosition(-110, -150); // Cumberland Falls (Mountain/Wilderness)
+  RegionAwarenessManager.updatePlayerPosition(
+    WORLD_COORDINATES.CUMBERLAND_FALLS.CENTER.x,
+    WORLD_COORDINATES.CUMBERLAND_FALLS.CENTER.z
+  ); // Cumberland Falls (Mountain/Wilderness)
   const highwayWeight = RegionAwarenessManager.getFeaturePriorityMultiplier({ type: 'highway' });
   assert(highwayWeight > 1.0, 'Highway/River features in Mountain/Wilderness biome should receive boosted priority weight');
   console.log('✓ Test 3 Passed: Contextual Biome Feature Weighting');

@@ -13,6 +13,7 @@
  */
 
 import { distanceToSegment, getNaturalTerrainHeight } from '../../components/world/TerrainUtils.js';
+import { WORLD_COORDINATES } from '../map/WorldCoordinateConfig.js';
 
 export const SURFACE_TYPES = Object.freeze({
   GRASS: 'GRASS',
@@ -277,9 +278,9 @@ export class GroundSurfaceSystemClass {
     // Custom regional overrides registry
     this.regionalOverrides = new Map();
 
-    // Register dedicated Valentine Hero Region ground profile
+    // Register dedicated Valentine Hero Region ground profile (covers town + northern ridge outpost)
     this.registerRegionalProfile('VALENTINE', {
-      bounds: { minX: -660, maxX: -340, minZ: 220, maxZ: 480 },
+      bounds: { minX: -660, maxX: -340, minZ: 220, maxZ: 500 },
       surfaceType: (x, z, y) => getValentineSurfaceType(x, z, y),
     });
   }
@@ -399,14 +400,15 @@ export class GroundSurfaceSystemClass {
       return SURFACE_TYPES.STONE;
     }
 
-    // 4. Valentine Town & Wagon Ruts (X ~ -90 to 30, Z ~ 30 to 90)
-    const isChurchLawn = Math.sqrt((x - 55) ** 2 + (z - 65) ** 2) < 25;
+    // 4. Valentine Town fallback check (authoritative center from WorldCoordinateConfig)
+    const isChurchLawn = Math.sqrt((x + 405) ** 2 + (z - 350) ** 2) < 25;
     if (isChurchLawn) {
       return SURFACE_TYPES.SHORT_GRASS;
     }
 
-    const valX = x + 40;
-    const valZ = z - 65;
+    const valCenter = WORLD_COORDINATES.VALENTINE.CENTER;
+    const valX = x - valCenter.x;
+    const valZ = z - valCenter.z;
     const dVal = Math.sqrt(valX * valX + valZ * valZ);
 
     if (dVal < 55) {
@@ -484,14 +486,17 @@ export class GroundSurfaceSystemClass {
       return SURFACE_TYPES.ROAD_DUST;
     }
 
-    // 10. Global Road Network Check
+    // 10. Global Road Network Check (authoritative region anchors from WorldCoordinateConfig)
+    const valCenterRoad = WORLD_COORDINATES.VALENTINE.CENTER;
+    const subCenterRoad = WORLD_COORDINATES.JAPANESE_SUBURBS.CENTER;
+    const tsuCenterRoad = WORLD_COORDINATES.TSUSHIMA.CENTER;
     const minGlobalRoadDist = Math.min(
-      distanceToSegment(x, z, -40, 65, 105, 95),  // Valentine -> Suburb
-      distanceToSegment(x, z, -60, -60, -40, 65), // City -> Valentine
-      distanceToSegment(x, z, 105, 95, 270, 100), // Suburb -> Tsushima
-      distanceToSegment(x, z, -110, -85, 50, 200),// Rhodes -> SD
-      distanceToSegment(x, z, 0, 0, 50, -40),     // V1 -> Hangar
-      distanceToSegment(x, z, 0, 0, 70, 40)       // V1 -> Military
+      distanceToSegment(x, z, valCenterRoad.x, valCenterRoad.z, subCenterRoad.x, subCenterRoad.z), // Valentine -> Suburb
+      distanceToSegment(x, z, -60, -60, valCenterRoad.x, valCenterRoad.z),                         // City -> Valentine
+      distanceToSegment(x, z, subCenterRoad.x, subCenterRoad.z, 270, tsuCenterRoad.z),             // Suburb -> Tsushima
+      distanceToSegment(x, z, -110, -85, 50, 200),                                                 // Rhodes bridge approach -> SD
+      distanceToSegment(x, z, 0, 0, 50, -40),                                                      // V1 -> Hangar
+      distanceToSegment(x, z, 0, 0, 70, 40)                                                        // V1 -> Military
     );
 
     if (minGlobalRoadDist < 4.0) {
@@ -584,8 +589,9 @@ export class GroundSurfaceSystemClass {
  * stable mud, and outskirts transitions.
  */
 export const getValentineSurfaceType = (x, z, y = null) => {
-  const valX = x + 500;
-  const valZ = z - 350;
+  const valCenter = WORLD_COORDINATES.VALENTINE.CENTER;
+  const valX = x - valCenter.x;
+  const valZ = z - valCenter.z;
   const dVal = Math.sqrt(valX * valX + valZ * valZ);
 
   // 1. Valentine Church & Lawn (x = -405, z = 350)

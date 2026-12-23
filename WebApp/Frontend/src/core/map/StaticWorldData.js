@@ -4,6 +4,8 @@
  * Contains landmarks and simplified regional connector roads.
  */
 
+import { WORLD_COORDINATES } from './WorldCoordinateConfig.js';
+
 export const STATIC_LANDMARKS = [
   // --- VALENTINE HERO REGION (ISOLATED HEARTLANDS SANCTUARY) ---
   { id: 'val_hotel', name: 'Valentine Hotel', type: 'ws_hotel', iconType: 'HOUSE', category: 'BUILDINGS', x: -538.0, z: 359.0 },
@@ -41,10 +43,10 @@ export const STATIC_LANDMARKS = [
   { id: 'val_ridge_outpost', name: 'Travelers Ridge Outlook Camp', type: 'ws_camp', iconType: 'WAYPOINT', category: 'SERVICES', x: -620.0, z: 490.0 },
   { id: 'val_calibans_seat', name: 'Calibans Seat Sandstone Ridge', type: 'ws_rocky_path', iconType: 'WAYPOINT', category: 'NATURE', x: -620.0, z: 200.0 },
 
-  // Cumberland Wilderness
-  { id: 'cum_waterfall', name: 'Cumberland Falls', type: 'ws_waterfall_mesh', iconType: 'WATERFALL', category: 'NATURE', x: -120.0, z: -150.0 },
-  { id: 'cum_river', name: 'Dakota Riverbed', type: 'ws_river_water', iconType: 'LAKE', category: 'NATURE', x: -100.0, z: -140.0 },
-  { id: 'cum_rapids', name: 'River Rapids', type: 'ws_rapids', iconType: 'WATERFALL', category: 'NATURE', x: -110.0, z: -160.0 },
+  // Cumberland Wilderness (reconciled to rendered CumberlandFallsLayout X[-165..-85], Z[5..33])
+  { id: 'cum_waterfall', name: 'Cumberland Falls', type: 'ws_waterfall_mesh', iconType: 'WATERFALL', category: 'NATURE', x: -120.0, z: 18.0 },
+  { id: 'cum_river', name: 'Dakota Riverbed', type: 'ws_river_water', iconType: 'LAKE', category: 'NATURE', x: -100.0, z: 19.0 },
+  { id: 'cum_rapids', name: 'River Rapids', type: 'ws_rapids', iconType: 'WATERFALL', category: 'NATURE', x: -123.5, z: 18.0 },
 
   // --- RHODES TOWN & FARMS ---
   { id: 'rho_saloon', name: 'Rhodes Parlour House', type: 'rhodes_saloon', iconType: 'SALOON', category: 'BUILDINGS', x: -110.0, z: -60.0 },
@@ -59,12 +61,12 @@ export const STATIC_LANDMARKS = [
 
   // --- JAPANESE SUBURBS (NERIMA) ---
   { id: 'jp_school', name: 'High School Gymnasium', type: 'jp_school_gym', iconType: 'SCHOOL', category: 'BUILDINGS', x: 120.0, z: 105.0 },
-  { id: 'jp_shop1', name: 'Conbini Convenience Store', type: 'jp_conbini', iconType: 'SHOP', category: 'BUILDINGS', x: 110.0, z: 82.0 },
+  { id: 'jp_shop1', name: 'Conbini Convenience Store', type: 'jp_conbini', iconType: 'SHOP', category: 'BUILDINGS', x: 42.0, z: 78.0 },
   { id: 'jp_shop2', name: 'Ramen Shop', type: 'jp_ramen_shop', iconType: 'SHOP', category: 'BUILDINGS', x: 118.0, z: 82.0 },
   { id: 'jp_bakery', name: 'Bakery Shop', type: 'jp_bakery', iconType: 'SHOP', category: 'BUILDINGS', x: 125.0, z: 82.0 },
-  { id: 'jp_park', name: 'Neighborhood Park', type: 'jp_swing', iconType: 'PARK', category: 'EXPLORATION', x: 100.0, z: 88.0 },
-  { id: 'jp_slide', name: 'Playground Slide', type: 'jp_slide', iconType: 'PLAYGROUND', category: 'EXPLORATION', x: 104.0, z: 88.0 },
-  { id: 'jp_nobi', name: 'Nobi Family House', type: 'jp_nobi_house', iconType: 'HOUSE', category: 'BUILDINGS', x: 90.0, z: 100.0 },
+  { id: 'jp_park', name: 'Neighborhood Park', type: 'jp_swing', iconType: 'PARK', category: 'EXPLORATION', x: 85.0, z: 76.0 },
+  { id: 'jp_slide', name: 'Playground Slide', type: 'jp_slide', iconType: 'PLAYGROUND', category: 'EXPLORATION', x: 83.5, z: 76.0 },
+  { id: 'jp_nobi', name: 'Nobi Family House', type: 'jp_nobi_house', iconType: 'HOUSE', category: 'BUILDINGS', x: 55.0, z: 78.0 },
   { id: 'jp_corner_house', name: 'Corner House', type: 'jp_corner_house', iconType: 'HOUSE', category: 'BUILDINGS', x: 95.0, z: 110.0 },
   { id: 'jp_narrow_house', name: 'Narrow Urban House', type: 'jp_narrow_house', iconType: 'HOUSE', category: 'BUILDINGS', x: 105.0, z: 110.0 },
   { id: 'jp_traditional', name: 'Traditional Wood House', type: 'jp_traditional_house', iconType: 'HOUSE', category: 'BUILDINGS', x: 115.0, z: 110.0 },
@@ -83,12 +85,12 @@ export const STATIC_LANDMARKS = [
   { id: 'sd_tram', name: 'Saint Denis City Tram', type: 'sd_tram', iconType: 'VEHICLE', category: 'PROPS', x: 35.0, z: 345.0 },
 
   // --- GHOST OF TSUSHIMA REGION ---
-  { id: 'tsu_omi_village', name: 'Omi Village Center', type: 'tsu_village', iconType: 'HOUSE', category: 'BUILDINGS', x: 350.0, z: 80.0 },
+  { id: 'tsu_omi_village', name: 'Omi Village Center', type: 'tsu_village', iconType: 'HOUSE', category: 'BUILDINGS', x: 350.0, z: 100.0 },
   { id: 'tsu_sakai_estate', name: 'Sakai Estate', type: 'tsu_estate', iconType: 'MANSION', category: 'BUILDINGS', x: 360.0, z: 20.0 },
   { id: 'tsu_dojo', name: 'Training Dojo', type: 'tsu_dojo', iconType: 'SCHOOL', category: 'BUILDINGS', x: 380.0, z: 20.0 },
   { id: 'tsu_hot_spring', name: 'Omi Hot Spring', type: 'tsu_hot_spring', iconType: 'HOT_SPRING', category: 'EXPLORATION', x: 330.0, z: 160.0 },
   { id: 'tsu_bamboo_strike', name: 'Bamboo Strike Stand', type: 'tsu_bamboo_strike', iconType: 'BAMBOO_STRIKE', category: 'EXPLORATION', x: 310.0, z: 130.0 },
-  { id: 'tsu_haiku', name: 'Haiku Viewpoint', type: 'tsu_haiku', iconType: 'HAIKU', category: 'EXPLORATION', x: 460.0, z: 120.0 },
+  { id: 'tsu_haiku', name: 'Haiku Viewpoint', type: 'tsu_haiku', iconType: 'HAIKU', category: 'EXPLORATION', x: 360.0, z: 170.0 },
   { id: 'tsu_lake_omi', name: 'Lake Omi Pier', type: 'tsu_lake', iconType: 'LAKE', category: 'NATURE', x: 380.0, z: 140.0 },
   { id: 'tsu_mountain_shrine', name: 'Mountain Shrine', type: 'tsu_shrine', iconType: 'SHRINE', category: 'EXPLORATION', x: 430.0, z: 70.0 },
   { id: 'tsu_inari_shrine', name: 'Inari Shrine Altar', type: 'tsu_shrine', iconType: 'SHRINE', category: 'EXPLORATION', x: 270.0, z: 130.0 },
@@ -98,9 +100,10 @@ export const STATIC_LANDMARKS = [
   { id: 'tsu_torii_1', name: 'Forest Torii Gate', type: 'tsu_torii', iconType: 'SHRINE', category: 'EXPLORATION', x: 245.0, z: 97.0 },
 
   // --- FREE FIRE OUTPOST ---
-  { id: 'ff_watchtower', name: 'Peak Watchtower', type: 'ff_watchtower', iconType: 'VIEWPOINT', category: 'EXPLORATION', x: 75.0, z: -70.0 },
-  { id: 'ff_hangar', name: 'Outpost Hangar', type: 'ff_hangar', iconType: 'FACTORY', category: 'BUILDINGS', x: 60.0, z: -90.0 },
-  { id: 'ff_factory', name: 'Factory Depot', type: 'ff_factory', iconType: 'FACTORY', category: 'BUILDINGS', x: 90.0, z: -90.0 },
+  { id: 'ff_watchtower', name: 'Peak Watchtower', type: 'ff_watchtower', iconType: 'VIEWPOINT', category: 'EXPLORATION', x: 85.0, z: 52.0 },
+  { id: 'ff_hangar', name: 'Outpost Hangar', type: 'ff_hangar', iconType: 'FACTORY', category: 'BUILDINGS', x: 50.0, z: -40.0 },
+  { id: 'ff_factory', name: 'Factory Depot', type: 'ff_factory', iconType: 'FACTORY', category: 'BUILDINGS', x: 70.0, z: 40.0 },
+  // Note: ff_bunker and ff_clocktower have no matching rendered mesh in FreeFireLayout; preserved pending M07 audit.
   { id: 'ff_bunker', name: 'Command Bunker', type: 'ff_bunker', iconType: 'HOUSE', category: 'BUILDINGS', x: 55.0, z: -60.0 },
   { id: 'ff_clocktower', name: 'Clocktower Spire', type: 'ff_clock', iconType: 'STATION', category: 'BUILDINGS', x: 30.0, z: -70.0 },
 
@@ -127,30 +130,30 @@ export const STATIC_ROADS = [
     type: 'main',
     width: 6,
     points: [
-      { x: -500, z: 350 },
+      { x: WORLD_COORDINATES.VALENTINE.CENTER.x, z: WORLD_COORDINATES.VALENTINE.CENTER.z },
       { x: -300, z: 140 },
-      { x: -110, z: -60 }
+      { x: WORLD_COORDINATES.RHODES.CENTER.x, z: WORLD_COORDINATES.RHODES.CENTER.z }
     ]
   },
-  // 2. Valentine to Cumberland Wilderness
+  // 2. Valentine to Cumberland Falls
   {
     id: 'road_val_to_cum',
     type: 'main',
     width: 6,
     points: [
-      { x: -500, z: 350 },
+      { x: WORLD_COORDINATES.VALENTINE.CENTER.x, z: WORLD_COORDINATES.VALENTINE.CENTER.z },
       { x: -310, z: 100 },
-      { x: -120, z: -150 }
+      { x: WORLD_COORDINATES.CUMBERLAND_FALLS.CENTER.x, z: WORLD_COORDINATES.CUMBERLAND_FALLS.CENTER.z }
     ]
   },
-  // 3. Cumberland Wilderness to Rhodes
+  // 3. Cumberland Falls to Rhodes
   {
     id: 'road_cum_to_rho',
     type: 'main',
     width: 6,
     points: [
-      { x: -120, z: -150 },
-      { x: -110, z: -60 }
+      { x: WORLD_COORDINATES.CUMBERLAND_FALLS.CENTER.x, z: WORLD_COORDINATES.CUMBERLAND_FALLS.CENTER.z },
+      { x: WORLD_COORDINATES.RHODES.CENTER.x, z: WORLD_COORDINATES.RHODES.CENTER.z }
     ]
   },
   // 4. Rhodes to FreeFire Outpost
@@ -159,8 +162,8 @@ export const STATIC_ROADS = [
     type: 'main',
     width: 6,
     points: [
-      { x: -110, z: -60 },
-      { x: 75, z: -70 }
+      { x: WORLD_COORDINATES.RHODES.CENTER.x, z: WORLD_COORDINATES.RHODES.CENTER.z },
+      { x: WORLD_COORDINATES.FREEFIRE_OUTPOST.CENTER.x, z: WORLD_COORDINATES.FREEFIRE_OUTPOST.CENTER.z }
     ]
   },
   // 5. FreeFire Outpost to Nerima Suburbs
@@ -169,8 +172,8 @@ export const STATIC_ROADS = [
     type: 'main',
     width: 6,
     points: [
-      { x: 75, z: -70 },
-      { x: 100, z: 100 }
+      { x: WORLD_COORDINATES.FREEFIRE_OUTPOST.CENTER.x, z: WORLD_COORDINATES.FREEFIRE_OUTPOST.CENTER.z },
+      { x: WORLD_COORDINATES.JAPANESE_SUBURBS.CENTER.x, z: WORLD_COORDINATES.JAPANESE_SUBURBS.CENTER.z }
     ]
   },
   // 6. Nerima to Tsushima
@@ -179,8 +182,8 @@ export const STATIC_ROADS = [
     type: 'main',
     width: 6,
     points: [
-      { x: 100, z: 100 },
-      { x: 350, z: 100 }
+      { x: WORLD_COORDINATES.JAPANESE_SUBURBS.CENTER.x, z: WORLD_COORDINATES.JAPANESE_SUBURBS.CENTER.z },
+      { x: WORLD_COORDINATES.TSUSHIMA.CENTER.x, z: WORLD_COORDINATES.TSUSHIMA.CENTER.z }
     ]
   },
   // 7. Nerima to Saint Denis
@@ -189,8 +192,8 @@ export const STATIC_ROADS = [
     type: 'main',
     width: 6,
     points: [
-      { x: 100, z: 100 },
-      { x: 50, z: 350 }
+      { x: WORLD_COORDINATES.JAPANESE_SUBURBS.CENTER.x, z: WORLD_COORDINATES.JAPANESE_SUBURBS.CENTER.z },
+      { x: WORLD_COORDINATES.SAINT_DENIS.CENTER.x, z: WORLD_COORDINATES.SAINT_DENIS.CENTER.z }
     ]
   },
   // 8. Saint Denis to Rhodes
@@ -199,8 +202,8 @@ export const STATIC_ROADS = [
     type: 'main',
     width: 6,
     points: [
-      { x: 50, z: 350 },
-      { x: -110, z: -60 }
+      { x: WORLD_COORDINATES.SAINT_DENIS.CENTER.x, z: WORLD_COORDINATES.SAINT_DENIS.CENTER.z },
+      { x: WORLD_COORDINATES.RHODES.CENTER.x, z: WORLD_COORDINATES.RHODES.CENTER.z }
     ]
   }
 ];

@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { getTerrainHeight, getNaturalTerrainHeight, distanceToSegment } from './TerrainUtils';
+import { WORLD_COORDINATES } from '../../core/map/WorldCoordinateConfig.js';
 import GroundSurfaceSystem, { SURFACE_TYPES } from '../../core/ground/GroundSurfaceSystem';
 import GroundMaterialSystem, { getVegetationWearColor, getMoistureMudState, GROUND_PALETTES } from '../../core/ground/GroundMaterialSystem';
 
@@ -85,14 +86,17 @@ export default function VillageTerrain() {
       const p20 = distanceToSegment(wx, wz, 70, 40, 50, 110); // Military -> Shipyard
       const p21 = distanceToSegment(wx, wz, 70, 40, 110, -30); // Military -> Observatory
       const p22 = distanceToSegment(wx, wz, 50, -40, 110, -30); // Hangar -> Observatory
-      const pVal = distanceToSegment(wx, wz, 0, 0, -40, 65); // V1 -> Valentine path
+      const valCenter = WORLD_COORDINATES.VALENTINE.CENTER;
+      const subCenter = WORLD_COORDINATES.JAPANESE_SUBURBS.CENTER;
+      const fallsCenter = WORLD_COORDINATES.CUMBERLAND_FALLS.CENTER;
+      const pVal = distanceToSegment(wx, wz, 0, 0, valCenter.x, valCenter.z); // V1 -> Valentine path
       
       // Global Inter-Region Highway Network
-      const pValSub = distanceToSegment(wx, wz, -40, 65, 105, 95); // Valentine -> Suburb
-      const pCityVal = distanceToSegment(wx, wz, -60, -60, -40, 65); // City -> Valentine
-      const pSubMil = distanceToSegment(wx, wz, 105, 95, 70, 40); // Suburb -> Military
-      const pFallsCity = distanceToSegment(wx, wz, -115, 20, -60, -60); // Falls -> City
-      const pSubRoute = distanceToSegment(wx, wz, 35, 30, 105, 95); // Main world -> Suburb
+      const pValSub = distanceToSegment(wx, wz, valCenter.x, valCenter.z, subCenter.x, subCenter.z); // Valentine -> Suburb
+      const pCityVal = distanceToSegment(wx, wz, -60, -60, valCenter.x, valCenter.z); // City -> Valentine
+      const pSubMil = distanceToSegment(wx, wz, subCenter.x, subCenter.z, 70, 40); // Suburb -> Military
+      const pFallsCity = distanceToSegment(wx, wz, fallsCenter.x, fallsCenter.z, -60, -60); // Falls -> City
+      const pSubRoute = distanceToSegment(wx, wz, 35, 30, subCenter.x, subCenter.z); // Main world -> Suburb
 
       // Doraemon Suburb Boxy Block Loop Grid
       const pBox1 = distanceToSegment(wx, wz, 65, 65, 145, 65); // South boxy street
@@ -131,9 +135,10 @@ export default function VillageTerrain() {
       const vertexColor = new THREE.Color();
       const distanceToCenter = Math.sqrt(x*x + z*z);
 
-      // Valentine Town shifted coords (centered around isolated x = -500, z = 350)
-      const valX = x + 500;
-      const valZ = z - 350;
+      // Valentine Town shifted coords (authoritative center from WorldCoordinateConfig)
+      const valCenter = WORLD_COORDINATES.VALENTINE.CENTER;
+      const valX = x - valCenter.x;
+      const valZ = z - valCenter.z;
       const dVal = Math.sqrt(valX*valX + valZ*valZ);
 
       // Valentine Main Commercial Street
@@ -151,10 +156,14 @@ export default function VillageTerrain() {
 
       const { intensity: pathIntensity, type: pathType } = getPathIntensity(x, z);
 
-      const dSub = Math.sqrt((x - 105)**2 + (z - 95)**2);
-      const dFalls = Math.sqrt((x + 115)**2 + (z - 20)**2);
+      const subCenter = WORLD_COORDINATES.JAPANESE_SUBURBS.CENTER;
+      const fallsCenter = WORLD_COORDINATES.CUMBERLAND_FALLS.CENTER;
+      const tsuCenter = WORLD_COORDINATES.TSUSHIMA.CENTER;
+      const dSub = Math.sqrt((x - subCenter.x)**2 + (z - subCenter.z)**2);
+      const dFalls = Math.sqrt((x - fallsCenter.x)**2 + (z - fallsCenter.z)**2);
+      // Intentional Rhodes bridge-approach / terrain-pad anchor (-110, -85)
       const dRhodes = Math.sqrt((x + 110)**2 + (z + 85)**2);
-      const dTsu = Math.sqrt((x - 350)**2 + (z - 100)**2);
+      const dTsu = Math.sqrt((x - tsuCenter.x)**2 + (z - tsuCenter.z)**2);
 
       if (dSub < 75) {
         // Doraemon Japanese Suburban District (Tokyo/Nerima) - High Detail Pass
