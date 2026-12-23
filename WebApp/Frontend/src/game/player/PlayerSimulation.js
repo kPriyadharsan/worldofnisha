@@ -5,6 +5,7 @@ import { PlayerMovement } from './PlayerMovement.js';
 import { PlayerMountState } from './PlayerMountState.js';
 import { GameCommands } from '../events/GameCommands.js';
 import { GameEvents } from '../events/GameEvents.js';
+import { clampToPlayableBounds } from '../../core/map/WorldCoordinateConfig.js';
 
 export class PlayerSimulation {
   constructor() {
@@ -28,11 +29,24 @@ export class PlayerSimulation {
       const lastSave = localStorage.getItem('rdr_last_player_transform');
       if (lastSave) {
         const parsed = JSON.parse(lastSave);
-        this.state.position = { x: parsed.x, y: parsed.y, z: parsed.z };
-        this.state.rotationY = parsed.rotation || 0;
+        const safeXZ = clampToPlayableBounds(parsed);
+        const safeY = this.movement.resolveGroundY(safeXZ.x, safeXZ.z, this.mountState.isMounted());
+        this.state.position = { x: safeXZ.x, y: safeY, z: safeXZ.z };
+        this.state.rotationY = Number.isFinite(parsed?.rotation) ? parsed.rotation : 0;
+      } else {
+        this.state.position.y = this.movement.resolveGroundY(
+          this.state.position.x,
+          this.state.position.z,
+          this.mountState.isMounted()
+        );
       }
     } catch (e) {
       console.warn('Could not load saved position', e);
+      this.state.position.y = this.movement.resolveGroundY(
+        this.state.position.x,
+        this.state.position.z,
+        this.mountState.isMounted()
+      );
     }
 
     // Register explicit Command Handlers (1:1 routing)

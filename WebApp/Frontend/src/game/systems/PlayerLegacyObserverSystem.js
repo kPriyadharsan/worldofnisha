@@ -22,11 +22,18 @@ export class PlayerLegacyObserverSystem {
     if (!position) return;
 
     // Only push if changed to avoid unnecessary overhead
-    if (this.lastPos && this.lastPos.x === position.x && this.lastPos.z === position.z && this.lastPos.rotationY === rotationY) {
+    if (
+      this.lastPos &&
+      this.lastPos.x === position.x &&
+      this.lastPos.y === position.y &&
+      this.lastPos.z === position.z &&
+      this.lastPos.rotationY === rotationY &&
+      this.lastPos.isMounted === isMounted
+    ) {
       return;
     }
 
-    this.lastPos = { x: position.x, z: position.z, rotationY };
+    this.lastPos = { x: position.x, y: position.y, z: position.z, rotationY, isMounted };
 
     const posObj = { x: position.x, y: position.y, z: position.z };
     const transportType = isMounted ? 'horse' : null;

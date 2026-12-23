@@ -36,6 +36,35 @@ export const WORLD_COORDINATE_CONVENTION = deepFreeze({
   units: 'meters',
 });
 
+// Single source of truth for the rendered global terrain mesh (VillageTerrain.jsx & TerrainUtils.js).
+export const TERRAIN_CONFIG = deepFreeze({
+  SIZE: 1800,
+  SEGMENTS: 450,
+  CELL_SIZE: 1800 / 450, // 4m vertex spacing (Nyquist wavelength = 8m)
+  HALF_SIZE: 900,
+  CENTER: { x: 0, z: 0 },
+});
+
+// Footprint of the always-mounted Central Village (Buildings.jsx / Props.jsx).
+export const CENTRAL_VILLAGE_BOUNDS = deepFreeze({
+  minX: -45,
+  maxX: 15,
+  minZ: -45,
+  maxZ: 15,
+});
+
+export const PLAYABLE_MARGIN_METERS = 50;
+
+export const ACTIVE_STREAMED_REGION_KEYS = deepFreeze([
+  'VALENTINE',
+  'RHODES',
+  'SAINT_DENIS',
+  'CUMBERLAND_FALLS',
+  'TSUSHIMA',
+  'JAPANESE_SUBURBS',
+  'FREEFIRE_OUTPOST',
+]);
+
 export const WORLD_COORDINATES = deepFreeze({
   VALENTINE: {
     CENTER: { x: -500, z: 350 },
@@ -86,6 +115,49 @@ export const WORLD_COORDINATES = deepFreeze({
     RADIUS: 2000,
   },
 });
+
+function computePlayableBounds() {
+  let minX = CENTRAL_VILLAGE_BOUNDS.minX;
+  let maxX = CENTRAL_VILLAGE_BOUNDS.maxX;
+  let minZ = CENTRAL_VILLAGE_BOUNDS.minZ;
+  let maxZ = CENTRAL_VILLAGE_BOUNDS.maxZ;
+
+  for (const key of ACTIVE_STREAMED_REGION_KEYS) {
+    const { BOUNDS } = WORLD_COORDINATES[key];
+    if (BOUNDS.minX < minX) minX = BOUNDS.minX;
+    if (BOUNDS.maxX > maxX) maxX = BOUNDS.maxX;
+    if (BOUNDS.minZ < minZ) minZ = BOUNDS.minZ;
+    if (BOUNDS.maxZ > maxZ) maxZ = BOUNDS.maxZ;
+  }
+
+  return deepFreeze({
+    minX: Math.max(-TERRAIN_CONFIG.HALF_SIZE, minX - PLAYABLE_MARGIN_METERS),
+    maxX: Math.min(TERRAIN_CONFIG.HALF_SIZE, maxX + PLAYABLE_MARGIN_METERS),
+    minZ: Math.max(-TERRAIN_CONFIG.HALF_SIZE, minZ - PLAYABLE_MARGIN_METERS),
+    maxZ: Math.min(TERRAIN_CONFIG.HALF_SIZE, maxZ + PLAYABLE_MARGIN_METERS),
+  });
+}
+
+// Derived from all 7 active streamed regions + Central Village + 50m playable margin.
+// Verified contained inside TERRAIN_CONFIG ([-900, 900]): X[-850, 700], Z[-205, 650].
+export const PLAYABLE_BOUNDS = computePlayableBounds();
+
+/**
+ * Safely clamps an arbitrary (x, z) coordinate into PLAYABLE_BOUNDS.
+ * Non-finite inputs (NaN, Infinity, non-numeric) recover deterministically to VALENTINE.SPAWN.
+ */
+export function clampToPlayableBounds(pos) {
+  const spawn = WORLD_COORDINATES.VALENTINE.SPAWN;
+  const rawX = pos?.x;
+  const rawZ = pos?.z;
+  const x = Number.isFinite(rawX) ? rawX : spawn.x;
+  const z = Number.isFinite(rawZ) ? rawZ : spawn.z;
+
+  return {
+    x: Math.max(PLAYABLE_BOUNDS.minX, Math.min(PLAYABLE_BOUNDS.maxX, x)),
+    z: Math.max(PLAYABLE_BOUNDS.minZ, Math.min(PLAYABLE_BOUNDS.maxZ, z)),
+  };
+}
 
 /**
  * Retrieves an authoritative region coordinate config by key (e.g. 'TSUSHIMA').

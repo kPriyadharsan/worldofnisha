@@ -56,6 +56,13 @@ export class PlayerController {
       let diff = targetRotation - currentState.rotationY;
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
       nextState.rotationY = currentState.rotationY + (diff * 10 * deltaTime);
+    } else {
+      // Keep stationary player continuously grounded on current terrain/mount height
+      nextState.position.y = this.movement.resolveGroundY(
+        nextState.position.x,
+        nextState.position.z,
+        isMounted
+      );
     }
 
     return nextState;

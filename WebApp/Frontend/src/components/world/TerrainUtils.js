@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { WORLD_COORDINATES } from '../../core/map/WorldCoordinateConfig.js';
+import { WORLD_COORDINATES, TERRAIN_CONFIG } from '../../core/map/WorldCoordinateConfig.js';
 
 // Intentional Rhodes bridge-approach / terrain-pad anchor (25m south of town center to keep bridge approach clear)
 const RHODES_BRIDGE_APPROACH = { x: -110, z: -85 };
@@ -119,8 +119,8 @@ export const getNaturalTerrainHeight = (x, z) => {
   const dSub = Math.sqrt((x - subCenter.x)**2 + (z - subCenter.z)**2); // Doraemon-inspired Japanese Suburb (Tokyo/Nerima)
   const distToSub = Math.max(0, dSub - 65);
   const dSegSubRoute1 = distanceToSegment(x, z, 35, 30, subCenter.x, subCenter.z); // Connecting road from main world to Suburb
-  const dSegVal_Sub = distanceToSegment(x, z, -220, 160, subCenter.x, subCenter.z); // Valentine -> Suburb highway
-  const dSegCity_Val = distanceToSegment(x, z, -60, -60, -220, 160); // Modern City -> Valentine
+  const dSegVal_Sub = distanceToSegment(x, z, valCenter.x, valCenter.z, subCenter.x, subCenter.z); // Valentine -> Suburb highway
+  const dSegCity_Val = distanceToSegment(x, z, -60, -60, valCenter.x, valCenter.z); // Modern City -> Valentine
   const dSegSub_Mil = distanceToSegment(x, z, subCenter.x, subCenter.z, 70, 40); // Suburb -> Military Base
   const dSegFalls_City = distanceToSegment(x, z, fallsCenter.x, fallsCenter.z, -60, -60); // Cumberland Falls -> City
 
@@ -279,17 +279,6 @@ export const getNaturalTerrainHeight = (x, z) => {
   } else if (d6 < 45) {
     const w = Math.max(0, Math.min(1, (45 - d6) / 12));
     y = THREE.MathUtils.lerp(basePath, 0.15, w);
-  } else if (dFalls < 55) {
-    const w = Math.max(0, 1 - dFalls / 55);
-    const dUpperRiver = distanceToSegment(x, z, -60, 18, -115, 20);
-    const dLowerRiver = distanceToSegment(x, z, -126, 18, -160, 5);
-    let fallsLocalY = 0.35 + Math.sin(x * 0.12) * Math.cos(z * 0.12) * 0.3;
-    if (x > -115 && dUpperRiver < 8.0) {
-      fallsLocalY = 0.22 - (1.0 - dUpperRiver / 8.0) * 0.2;
-    } else if (x <= -115 && dLowerRiver < 10.0) {
-      fallsLocalY = -0.4 - (1.0 - dLowerRiver / 10.0) * 0.3;
-    }
-    y = THREE.MathUtils.lerp(basePath, fallsLocalY, w);
   } else if (d3 < d1 && d3 < d2 && d3 < d4 && d3 < d5 && d3 < d6 && d3 < d7 && d3 < dVal) {
     const w = Math.max(0, Math.min(1, (35 - d3) / 15));
     const cityFlat = 0.2 + Math.sin(x * 0.1) * Math.cos(z * 0.1) * 0.05;
@@ -347,25 +336,29 @@ export const getNaturalTerrainHeight = (x, z) => {
   y += physicalNoise;
 
   // Smooth height leveling & natural roadside shoulders along global travel roads
-  const minGlobalRoadDist = Math.min(
-    dSegVal_Sub, dSegCity_Val, dSegNerima_Tsu, dSegCity_Rhodes,
-    dSegSubRoute1, dSegSub_Mil, dSegFalls_City, dSegFallsRoute1
-  );
+  // Fade out at coastlines (landDist > 0) so roads never raise artificial dikes across open ocean.
+  const roadLandMask = Math.max(0, 1.0 - landDist / 12.0);
+  if (roadLandMask > 0) {
+    const minGlobalRoadDist = Math.min(
+      dSegVal_Sub, dSegCity_Val, dSegNerima_Tsu, dSegCity_Rhodes,
+      dSegSubRoute1, dSegSub_Mil, dSegFalls_City, dSegFallsRoute1
+    );
 
-  if (minGlobalRoadDist < 8.0) {
-    if (minGlobalRoadDist < 3.5) {
-      // Road center: smooth flat driving/walking path
-      const roadBlendFactor = Math.max(0, 1.0 - minGlobalRoadDist / 3.5);
-      const smoothedRoadY = THREE.MathUtils.clamp(y - physicalNoise * 0.7, 0.15, 0.45);
-      y = THREE.MathUtils.lerp(y, smoothedRoadY, roadBlendFactor * 0.9);
-    } else if (minGlobalRoadDist < 5.0) {
-      // Roadside drainage gutter / ditch depression
-      const ditchFactor = Math.sin(((minGlobalRoadDist - 3.5) / 1.5) * Math.PI);
-      y -= ditchFactor * 0.12;
-    } else {
-      // Roadside earthen embankment / berm
-      const bermFactor = Math.sin(((minGlobalRoadDist - 5.0) / 3.0) * Math.PI);
-      y += bermFactor * 0.08;
+    if (minGlobalRoadDist < 8.0) {
+      if (minGlobalRoadDist < 3.5) {
+        // Road center: smooth flat driving/walking path
+        const roadBlendFactor = Math.max(0, 1.0 - minGlobalRoadDist / 3.5) * roadLandMask;
+        const smoothedRoadY = THREE.MathUtils.clamp(y - physicalNoise * 0.7, 0.15, 0.45);
+        y = THREE.MathUtils.lerp(y, smoothedRoadY, roadBlendFactor * 0.9);
+      } else if (minGlobalRoadDist < 5.0) {
+        // Roadside drainage gutter / ditch depression
+        const ditchFactor = Math.sin(((minGlobalRoadDist - 3.5) / 1.5) * Math.PI) * roadLandMask;
+        y -= ditchFactor * 0.12;
+      } else {
+        // Roadside earthen embankment / berm
+        const bermFactor = Math.sin(((minGlobalRoadDist - 5.0) / 3.0) * Math.PI) * roadLandMask;
+        y += bermFactor * 0.08;
+      }
     }
   }
 
@@ -380,21 +373,16 @@ export const getNaturalTerrainHeight = (x, z) => {
   return y;
 };
 
-// Deterministic multi-octave physical terrain noise generator
+// Deterministic physical terrain noise generator filtered for the 4m terrain grid
+// (Nyquist wavelength = 8m). Sub-grid micro-bumps belong in material normal/roughness maps.
 export const getTerrainPhysicalNoise = (x, z) => {
-  // Octave 1: Low frequency rolling terrain variation (3m wavelength, ~0.28m height)
+  // Octave 1: Low-frequency rolling terrain variation (~43.6m wavelength, ~0.28m height)
   const o1 = Math.sin(x * 0.12 + z * 0.08) * Math.cos(x * 0.07 - z * 0.11) * 0.28;
-  
-  // Octave 2: Medium frequency soil ridges & erosion lines (1m wavelength, ~0.12m height)
+
+  // Octave 2: Medium-frequency soil ridges & erosion lines (~14.0m wavelength, ~0.12m height)
   const o2 = Math.sin(x * 0.28 - z * 0.35) * Math.sin(x * 0.41 + z * 0.19) * 0.12;
 
-  // Octave 3: Micro-terrain surface bumps (0.4m wavelength, ~0.05m height)
-  const o3 = Math.sin(x * 0.85 + z * 0.77) * Math.cos(x * 0.65 - z * 0.93) * 0.05;
-
-  // Octave 4: Fine texture roughness (0.15m wavelength, ~0.02m height)
-  const o4 = Math.sin(x * 1.7 - z * 1.4) * 0.02;
-
-  return o1 + o2 + o3 + o4;
+  return o1 + o2;
 };
 
 // Foundation pad flattening helper to eliminate building clipping & floating
@@ -412,9 +400,21 @@ export const getBuildingPadWeight = (x, z) => {
   const dStationPad = Math.sqrt((x + 420)**2 + (z - 282)**2);
   if (dStationPad < 35) return { targetY: 0.24, weight: Math.max(0, 1 - dStationPad / 35) };
 
-  // Saint Denis City Plaza & Core Pad
-  if (x >= -50 && x <= 150 && z >= 250 && z <= 480) {
+  // Saint Denis City Plaza & Core Pad (smooth 20m edge falloff prevents cliff seams)
+  const sdMinX = -50;
+  const sdMaxX = 150;
+  const sdMinZ = 250;
+  const sdMaxZ = 480;
+  const sdFalloff = 20;
+  if (x >= sdMinX && x <= sdMaxX && z >= sdMinZ && z <= sdMaxZ) {
     return { targetY: 0.05, weight: 1.0 };
+  }
+  const sdDx = Math.max(sdMinX - x, 0, x - sdMaxX);
+  const sdDz = Math.max(sdMinZ - z, 0, z - sdMaxZ);
+  const sdEdgeDist = Math.hypot(sdDx, sdDz);
+  if (sdEdgeDist < sdFalloff) {
+    const t = 1 - sdEdgeDist / sdFalloff;
+    return { targetY: 0.05, weight: t * t * (3 - 2 * t) }; // smoothstep
   }
 
   // Rhodes Town Center / Bridge Approach Pad (intentionally (-110, -85))
@@ -433,9 +433,55 @@ export const getBuildingPadWeight = (x, z) => {
   return { targetY: 0, weight: 0 };
 };
 
+/**
+ * Samples the exact triangle-interpolated height of the rendered Three.js PlaneGeometry terrain
+ * so physics/grounding always matches the visible ground surface without sub-grid discrepancy.
+ * Matches PlaneGeometry(SIZE, SIZE, SEGMENTS, SEGMENTS) rotated -PI/2 around X:
+ * triangles split each cell along (x0, z1) -> (x1, z0) (u + v = 1).
+ */
+export const getInterpolatedTerrainHeight = (x, z) => {
+  const half = TERRAIN_CONFIG.HALF_SIZE;
+  const cellSize = TERRAIN_CONFIG.CELL_SIZE;
+  const segments = TERRAIN_CONFIG.SEGMENTS;
+
+  const clampedX = Math.max(-half, Math.min(half, x));
+  const clampedZ = Math.max(-half, Math.min(half, z));
+
+  const gx = (clampedX + half) / cellSize;
+  const gz = (clampedZ + half) / cellSize;
+
+  const ix = Math.min(segments - 1, Math.floor(gx));
+  const iz = Math.min(segments - 1, Math.floor(gz));
+
+  const u = gx - ix;
+  const v = gz - iz;
+
+  const x0 = -half + ix * cellSize;
+  const z0 = -half + iz * cellSize;
+  const x1 = x0 + cellSize;
+  const z1 = z0 + cellSize;
+
+  const y00 = getNaturalTerrainHeight(x0, z0);
+  const y10 = getNaturalTerrainHeight(x1, z0);
+  const y01 = getNaturalTerrainHeight(x0, z1);
+  const y11 = getNaturalTerrainHeight(x1, z1);
+
+  if (u + v <= 1) {
+    // Triangle (x0,z0), (x0,z1), (x1,z0)
+    return y00 + u * (y10 - y00) + v * (y01 - y00);
+  }
+  // Triangle (x0,z1), (x1,z1), (x1,z0)
+  return y11 + (1 - u) * (y01 - y11) + (1 - v) * (y10 - y11);
+};
+
 // Main height calculation for characters & props, including solid elevated bridge decks
 export const getTerrainHeight = (x, z) => {
-  const naturalY = getNaturalTerrainHeight(x, z);
+  if (!Number.isFinite(x) || !Number.isFinite(z)) {
+    const spawn = WORLD_COORDINATES.VALENTINE.SPAWN;
+    return getInterpolatedTerrainHeight(spawn.x, spawn.z);
+  }
+
+  const naturalY = getInterpolatedTerrainHeight(x, z);
 
   // ---------------------------------------------------------
   // PERFECT SOLID BRIDGE WALKABLE PATHS (STRICTLY BOUNDED TO VISIBLE MESH)

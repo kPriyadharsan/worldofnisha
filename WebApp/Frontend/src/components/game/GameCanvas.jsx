@@ -17,6 +17,7 @@ import { EditorState } from '../../editor/EditorState';
 import { EditorSelection } from '../../editor/EditorSelection';
 import { EditorRuntime } from '../../editor/EditorRuntime';
 import { useGameRuntime } from '../../game/GameRuntimeAdapter';
+import { WORLD_COORDINATES, clampToPlayableBounds } from '../../core/map/WorldCoordinateConfig';
 import { TransformEntityCommand } from '../../editor/EditorCommands';
 import { PlaceEntityCommand } from '../../editor/EditorCommands';
 import F3TelemetryOverlay from '../hud/F3TelemetryOverlay';
@@ -1567,17 +1568,19 @@ export default function GameCanvas() {
   const [isEditMode, setIsEditMode] = useState(false);
   const [editorTool, setEditorTool] = useState('select'); // select, place, add_road, edit_road
   
-  // Persistent Player Spawn Location State
+  // Persistent Player Spawn Location State (validated & clamped to playable bounds)
   const [initialPlayerTransform] = useState(() => {
+    const defaultSpawn = WORLD_COORDINATES.VALENTINE.SPAWN;
     const saved = localStorage.getItem('rdr_last_player_transform');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (parsed && typeof parsed.x === 'number' && typeof parsed.z === 'number') {
-          const safeY = getTerrainHeight(parsed.x, parsed.z) + 0.45;
+        if (parsed && Number.isFinite(parsed.x) && Number.isFinite(parsed.z)) {
+          const safeXZ = clampToPlayableBounds(parsed);
+          const safeY = getTerrainHeight(safeXZ.x, safeXZ.z) + 0.45;
           return {
-            position: [parsed.x, safeY, parsed.z],
-            rotation: typeof parsed.rotation === 'number' ? parsed.rotation : 0
+            position: [safeXZ.x, safeY, safeXZ.z],
+            rotation: Number.isFinite(parsed.rotation) ? parsed.rotation : 0
           };
         }
       } catch (err) {
@@ -1585,7 +1588,7 @@ export default function GameCanvas() {
       }
     }
     return {
-      position: [-500.0, 0.61, 350.0],
+      position: [defaultSpawn.x, defaultSpawn.y, defaultSpawn.z],
       rotation: 0
     };
   });
