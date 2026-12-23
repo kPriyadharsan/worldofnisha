@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:vitest": "vitest run",
+    "test:node": "node scripts/run-node-tests.mjs",
+    "test": "npm run test:vitest && npm run test:node"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.8",
